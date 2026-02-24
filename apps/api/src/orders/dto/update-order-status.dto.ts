@@ -1,0 +1,15 @@
+import { IsEnum, IsOptional, IsString, IsDateString } from 'class-validator';
+import { OrderStatus } from '../entities/order.entity';
+
+export class UpdateOrderStatusDto {
+  @IsEnum(OrderStatus)
+  status: OrderStatus;
+
+  @IsOptional()
+  @IsDateString()
+  deliveryDate?: string;
+
+  @IsOptional()
+  @IsString()
+  trackingInfo?: string;
+}
