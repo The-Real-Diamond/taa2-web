@@ -92,4 +92,14 @@ export class CreateClinicDto {
   @ValidateNested({ each: true })
   @Type(() => HolidayDto)
   holidays?: HolidayDto[];
+
+  @IsOptional()
+  @IsArray()
+  @IsNumber({}, { each: true })
+  deviceIds?: number[];
+
+  @IsOptional()
+  @IsArray()
+  @IsNumber({}, { each: true })
+  doctorIds?: number[];
 }

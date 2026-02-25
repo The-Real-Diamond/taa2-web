@@ -5,9 +5,13 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
+  ManyToMany,
   JoinColumn,
+  JoinTable,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
+import { Device } from '../../devices/entities/device.entity';
+import { Doctor } from '../../doctors/entities/doctor.entity';
 
 export enum ClinicStatus {
   PENDING = 'pending',
@@ -105,4 +109,21 @@ export class Clinic {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
+
+  // Relations
+  @ManyToMany(() => Device, (device) => device.clinics)
+  @JoinTable({
+    name: 'clinic_devices',
+    joinColumn: { name: 'clinic_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'device_id', referencedColumnName: 'id' },
+  })
+  devices: Device[];
+
+  @ManyToMany(() => Doctor, (doctor) => doctor.clinics)
+  @JoinTable({
+    name: 'clinic_doctors',
+    joinColumn: { name: 'clinic_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'doctor_id', referencedColumnName: 'id' },
+  })
+  doctors: Doctor[];
 }

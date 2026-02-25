@@ -11,6 +11,8 @@ import { MarketplaceModule } from './marketplace/marketplace.module';
 import { OrdersModule } from './orders/orders.module';
 import { StatisticsModule } from './statistics/statistics.module';
 import { BlogsModule } from './blogs/blogs.module';
+import { DevicesModule } from './devices/devices.module';
+import { DoctorsModule } from './doctors/doctors.module';
 
 @Module({
   imports: [
@@ -43,6 +45,8 @@ import { BlogsModule } from './blogs/blogs.module';
     OrdersModule,
     StatisticsModule,
     BlogsModule,
+    DevicesModule,
+    DoctorsModule,
   ],
 })
 export class AppModule {}

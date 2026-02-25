@@ -1,17 +1,23 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { Clinic, ClinicStatus } from './entities/clinic.entity';
 import { CreateClinicDto } from './dto/create-clinic.dto';
 import { UpdateClinicDto } from './dto/update-clinic.dto';
 import { UsersService } from '../users/users.service';
 import { UserRole, UserStatus } from '../users/entities/user.entity';
+import { Device } from '../devices/entities/device.entity';
+import { Doctor } from '../doctors/entities/doctor.entity';
 
 @Injectable()
 export class ClinicsService {
   constructor(
     @InjectRepository(Clinic)
     private clinicsRepository: Repository<Clinic>,
+    @InjectRepository(Device)
+    private devicesRepository: Repository<Device>,
+    @InjectRepository(Doctor)
+    private doctorsRepository: Repository<Doctor>,
     private usersService: UsersService,
   ) {}
 
@@ -53,7 +59,25 @@ export class ClinicsService {
       await this.usersService.updateEmailVerified(user.id, true);
     }
 
-    return this.clinicsRepository.save(clinic);
+    const savedClinic = await this.clinicsRepository.save(clinic);
+
+    // Assign devices if provided
+    if (createClinicDto.deviceIds && createClinicDto.deviceIds.length > 0) {
+      const devices = await this.devicesRepository.findBy({
+        id: In(createClinicDto.deviceIds),
+      });
+      savedClinic.devices = devices;
+    }
+
+    // Assign doctors if provided
+    if (createClinicDto.doctorIds && createClinicDto.doctorIds.length > 0) {
+      const doctors = await this.doctorsRepository.findBy({
+        id: In(createClinicDto.doctorIds),
+      });
+      savedClinic.doctors = doctors;
+    }
+
+    return this.clinicsRepository.save(savedClinic);
   }
 
   async findAll(filters?: { status?: ClinicStatus; page?: number; limit?: number }) {
@@ -93,7 +117,7 @@ export class ClinicsService {
   async findOne(id: number) {
     const clinic = await this.clinicsRepository.findOne({
       where: { id },
-      relations: ['user'],
+      relations: ['user', 'devices', 'doctors'],
     });
 
     if (!clinic) {
@@ -114,6 +138,30 @@ export class ClinicsService {
     const clinic = await this.findOne(id);
 
     Object.assign(clinic, updateClinicDto);
+
+    // Update devices if provided
+    if (updateClinicDto.deviceIds !== undefined) {
+      if (updateClinicDto.deviceIds.length > 0) {
+        const devices = await this.devicesRepository.findBy({
+          id: In(updateClinicDto.deviceIds),
+        });
+        clinic.devices = devices;
+      } else {
+        clinic.devices = [];
+      }
+    }
+
+    // Update doctors if provided
+    if (updateClinicDto.doctorIds !== undefined) {
+      if (updateClinicDto.doctorIds.length > 0) {
+        const doctors = await this.doctorsRepository.findBy({
+          id: In(updateClinicDto.doctorIds),
+        });
+        clinic.doctors = doctors;
+      } else {
+        clinic.doctors = [];
+      }
+    }
 
     return this.clinicsRepository.save(clinic);
   }
